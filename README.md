@@ -35,3 +35,8 @@
 ## 制作方法
 
 想做自己的测试 H5，可以下载 [quiz-h5-builder](https://github.com/lzt4568-wq/quiz-h5-builder)。它整理了从找热点、做分享结果卡到倒推题目和部署的流程。
+
+## 关注阿祖玩AI
+
+- [抖音个人主页](https://v.douyin.com/SJiU-yojgWg/)
+- [小红书个人主页](https://xhslink.cn/o/7e5ChaFULbE)
