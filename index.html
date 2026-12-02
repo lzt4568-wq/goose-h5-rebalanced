@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#92bfff"><meta name="description" content="测测你是陆军还是海军。"><title>测试一下你是陆军还是海军</title><style>
+:root{--ink:#192e50;--blue:#92bfff;--yellow:#ffe16b;--paper:#fffef8;--muted:#53677f;font-family:Arial,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);font-synthesis:none}*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden}body{background:#294d7a;background-image:radial-gradient(#ffffff14 1px,transparent 1px);background-size:18px 18px;display:grid;place-items:center}button,a{-webkit-tap-highlight-color:transparent}button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #ff7359;outline-offset:3px}button:disabled{opacity:.45;cursor:default}#app{width:100%;max-width:480px;height:100svh;height:100dvh;min-height:0;background:var(--blue);position:relative;overflow:hidden;box-shadow:0 0 80px #10284766}.screen{height:100%;min-height:0;padding:max(18px,env(safe-area-inset-top)) 20px max(16px,env(safe-area-inset-bottom));position:relative;animation:enter .2s ease both}.button{border:2px solid var(--ink);border-radius:14px;min-height:50px;padding:10px 16px;display:flex;align-items:center;justify-content:center;text-decoration:none;font-weight:850;font-size:17px;background:var(--paper);box-shadow:3px 4px 0 var(--ink);transition:transform .12s,box-shadow .12s}.button:active{transform:translate(2px,2px);box-shadow:1px 2px 0 var(--ink)}.primary{background:var(--yellow)}.full{width:100%}
+/* 封面：标题、可收缩的主图、固定高度的操作区。 */
+.home-cover{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;background:#91b8ec;padding-top:max(24px,env(safe-area-inset-top));padding-bottom:max(20px,env(safe-area-inset-bottom))}.home-cover h1{position:relative;z-index:1;text-align:center;font-size:clamp(30px,5.5svh,46px);line-height:1.15;margin:0;font-weight:950;letter-spacing:-1.5px}.title-row{display:flex;justify-content:center;gap:12px;align-items:center;margin-top:12px}.title-row em{font-style:normal;background:var(--yellow);border:2px solid var(--ink);box-shadow:3px 4px 0 var(--ink);padding:1px 8px 4px;transform:rotate(-4deg)}.title-row .navy-word{background:var(--ink);color:white;transform:rotate(3deg)}.vs{font-size:19px;letter-spacing:0;font-weight:900}.cover-visual{min-height:0;width:calc(100% + 40px);margin:0 -20px;position:relative}.cover-visual img{display:block;width:100%;height:100%;object-fit:contain;mask-image:linear-gradient(to bottom,transparent 0%,#000 12%,#000 86%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 12%,#000 86%,transparent 100%)}.cover-actions{width:100%;position:relative;z-index:1;padding:0 5px}.cover-actions .button{min-height:52px;font-size:18px;letter-spacing:3px}.participant-count{margin:12px 0 8px;text-align:center;font-size:14px;line-height:1.4;letter-spacing:.4px;color:#243f62}.participant-count strong{font-size:18px;font-variant-numeric:tabular-nums;letter-spacing:1px}.creator-credit{margin:0;text-align:center;font-size:12px;line-height:1.5;font-weight:750;color:#294769}.cover-disclaimer{margin:4px 0 0;text-align:center;font-size:12px;line-height:1.5;color:#3d5878}
+/* 答题：不固定题干高度，压缩间距而非裁切文字。 */
+.quiz{display:flex;flex-direction:column;gap:9px}.test-meta{display:flex;justify-content:flex-end;font-size:13px;line-height:1.3;font-weight:800;flex-shrink:0}.progress{height:7px;flex-shrink:0;border:1.5px solid var(--ink);border-radius:99px;background:#ffffff55;overflow:hidden}.progress span{height:100%;display:block;background:var(--yellow);transition:width .18s}.question-card{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:14px}.question-label{font-size:12px;line-height:1.3;letter-spacing:2px;font-weight:850;color:#35557c}.question-card h2{font-size:clamp(21px,3.1svh,27px);line-height:1.4;letter-spacing:-.5px;margin:0;font-weight:850}.options{display:grid;gap:11px;flex-shrink:0}.option{display:flex;align-items:center;gap:11px;border:2px solid var(--ink);background:var(--paper);border-radius:14px;padding:12px 13px;text-align:left;box-shadow:3px 4px 0 var(--ink);min-height:60px;line-height:1.4;font-size:16px;transition:background .12s,transform .12s}.option .letter{width:28px;height:28px;border:1.5px solid var(--ink);border-radius:50%;display:grid;place-items:center;flex-shrink:0;font-weight:900;font-size:14px}.option.selected{background:var(--yellow);transform:translate(2px,2px);box-shadow:1px 2px 0 var(--ink)}.option.selected .letter{background:var(--ink);color:white}.quiz-nav{display:flex;align-items:center;flex-shrink:0}.previous{background:none;border:0;padding:9px 0;font-size:14px;min-height:38px;min-width:66px;text-align:left;text-decoration:underline;text-underline-offset:4px}
+/* 结果：头尾文字使用自然高度，角色区获得剩余空间，图片完整显示。 */
+.result-screen{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:14px;padding:16px 16px max(19px,env(safe-area-inset-bottom));background:#e9f2ff}.result-paper{min-height:0;display:flex;flex-direction:column;background:var(--paper);border:2px solid var(--ink);border-radius:19px;overflow:hidden;box-shadow:4px 5px 0 var(--ink)}.result-heading{flex-shrink:0;padding:14px 17px 12px;background:var(--accent)}.result-heading small{font-size:12px;line-height:1.4;font-weight:800;letter-spacing:1px}.result-name{font-size:clamp(31px,4.8svh,43px);letter-spacing:-1px;font-weight:950;line-height:1.12;margin:5px 0 8px}.result-name.long{font-size:clamp(27px,4.1svh,36px)}.result-tags{display:flex;gap:6px;flex-wrap:wrap}.result-tags span{font-size:12px;line-height:1.2;border:1px solid #192e5070;border-radius:99px;padding:3px 8px;background:#ffffff40}.character-stage,.character-stage.has-image{height:auto;aspect-ratio:auto;flex:1;min-height:0;position:relative;background:linear-gradient(165deg,#d8eaff,#b7d5fb);border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);overflow:hidden}.character-stage img{display:block;width:100%;height:100%;object-fit:contain;position:absolute;inset:0}.speech{background:white;border:2px solid var(--ink);border-radius:50%;font-weight:900;line-height:1.3;text-align:center;box-shadow:3px 4px 0 #192e5020}.speech:after{content:'';position:absolute;bottom:-8px;left:25%;width:16px;height:16px;background:white;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:skew(-25deg) rotate(30deg)}.character-stage .speech{position:absolute;right:10px;top:10px;font-size:clamp(16px,2.6svh,22px);z-index:2;padding:12px 15px;white-space:pre-line;max-width:65%;transform:rotate(5deg)}.asset-space{position:absolute;inset:14px;border:1.5px dashed #335d8a3d;border-radius:14px}.asset-label{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:12px;color:#476b9290}.result-copy{flex-shrink:0;padding:14px 17px}.result-copy h2{font-size:clamp(17px,2.4svh,21px);line-height:1.4;margin:0;font-weight:850}.punchline{border-top:1.5px dashed #192e5040;margin-top:11px;padding-top:9px;font-size:16px;font-weight:750;line-height:1.5}.punchline p{margin:2px 0}.result-retry{margin:0 3px}.result-retry .button{min-height:50px;font-size:16px}
+.loading{text-align:center;display:grid;align-content:center;gap:15px}.loading h2{font-size:26px;margin:10px 0 0}.loading p{font-size:16px;margin:0}.spinner{width:60px;height:60px;border:3px solid #192e5040;border-top:3px solid var(--ink);border-radius:50%;margin:auto;animation:spin .8s linear infinite}#toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,10px);background:var(--ink);color:white;padding:12px 18px;border-radius:12px;font-size:14px;z-index:100;opacity:0;pointer-events:none;transition:.2s;max-width:90vw;text-align:center}#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-height:680px){.screen{padding-top:max(13px,env(safe-area-inset-top));padding-bottom:max(13px,env(safe-area-inset-bottom))}.home-cover{gap:7px}.home-cover .title-row{margin-top:8px}.participant-count{margin:9px 0 6px}.cover-actions .button{min-height:48px}.question-card{gap:10px}.options{gap:9px}.option{min-height:53px;padding:10px 12px}.result-screen{gap:11px;padding-left:13px;padding-right:13px}.result-heading{padding:11px 14px 10px}.result-copy{padding:11px 14px}.punchline{margin-top:9px;padding-top:7px}.result-retry .button{min-height:46px}}
+@media(min-width:600px){body{padding:20px}#app{height:calc(100svh - 40px);height:calc(100dvh - 40px);max-height:900px;border:2px solid #132947;border-radius:25px}}
+@media(orientation:landscape) and (max-height:500px){body{padding:0}#app{max-width:900px;width:100%;height:100svh;height:100dvh;border:0;border-radius:0}.home-cover{grid-template-columns:46% 54%;grid-template-rows:1fr auto;column-gap:0;padding:16px 20px}.home-cover h1{align-self:end;font-size:30px}.home-cover .cover-visual{grid-column:2;grid-row:1 / 3;width:100%;height:100%;margin:0}.home-cover .cover-actions{grid-column:1;grid-row:2;margin-top:10px}.cover-actions .button{min-height:44px}.participant-count{margin:7px 0 4px}.home-cover .title-row{gap:10px}.quiz{display:grid;grid-template-columns:40% 60%;grid-template-rows:auto 7px minmax(0,1fr) auto;gap:7px 15px}.test-meta,.progress{grid-column:1 / 3}.question-card{display:contents}.question-label{grid-column:1;grid-row:3;align-self:start;margin-top:10px}.question-card h2{grid-column:1;grid-row:3;align-self:center;font-size:21px;padding-top:12px}.options{grid-column:2;grid-row:3 / 5;align-self:center;gap:8px}.option{padding:8px 10px;min-height:46px}.quiz-nav{grid-column:1;grid-row:4}.result-screen{grid-template-rows:minmax(0,1fr) 44px;padding:12px 16px;gap:10px}.result-paper{display:grid;grid-template-columns:52% 48%;grid-template-rows:auto minmax(0,1fr)}.result-heading{grid-column:1;grid-row:1;padding:10px 12px}.result-name,.result-name.long{font-size:29px;margin:3px 0 6px}.character-stage,.character-stage.has-image{grid-column:2;grid-row:1 / 3;border:0;border-left:2px solid var(--ink)}.result-copy{grid-column:1;grid-row:2;padding:10px 12px;align-self:center}.result-copy h2{font-size:17px}.punchline{font-size:16px;margin-top:8px;padding-top:6px}.result-retry{width:60%;justify-self:center}.result-retry .button{min-height:44px}.character-stage .speech{font-size:16px}}
+@keyframes enter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}@keyframes spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+.home-cover h1{padding-bottom:7px}
+.cover-visual{display:flex;align-items:center;justify-content:center}.cover-visual img{width:auto;height:auto;max-width:100%;max-height:100%;aspect-ratio:1}
+
+/* 封面底部：人数为主，署名与说明收成一条轻页脚。 */
+.participant-count{display:flex;align-items:baseline;justify-content:center;gap:5px;margin:15px 0 0;font-size:13px;font-weight:500;letter-spacing:0;color:#385675;line-height:1.5}.participant-count:before,.participant-count:after{content:"";width:27px;height:1px;background:#29476935;align-self:center;margin:0 7px}.participant-count strong{font-size:21px;font-weight:850;letter-spacing:.6px;color:var(--ink)}.cover-credits{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid #29476926}.creator-credit{display:flex;align-items:center;gap:5px;flex-shrink:0;font-size:13px;line-height:1.5;font-weight:800;color:#294769;text-align:left}.original-badge{font-size:12px;font-weight:500;line-height:1.35;padding:1px 4px;border:1px solid #29476950;border-radius:4px;color:#385675}.cover-disclaimer{margin:0;font-size:12px;line-height:1.5;font-weight:400;text-align:right;color:#45617f}@media(max-width:360px){.cover-credits{gap:6px}.creator-credit{gap:4px;font-size:12px}.original-badge{padding:1px 3px}}@media(max-height:680px){.participant-count{margin-top:11px}.cover-credits{margin-top:10px;padding-top:9px}}
+
+</style></head>
+<body><main id="app"></main><div id="toast" role="status" aria-live="polite"></div><script>
+const TYPES=['army','navy','marine','island','air'];
+const QUESTIONS=[
+  [
+    "同事：“你说话怎么一股陆军口音？”",
+    [
+      [
+        "你先说我哪句不对。",
+        "army",
+        1
+      ],
+      [
+        "坏了，藏不住了。",
+        "army",
+        1
+      ],
+      [
+        "刚学的海军话，还不熟。",
+        "navy",
+        1
+      ],
+      [
+        "先别分了，我项目都快没了。",
+        "island",
+        1
+      ]
+    ]
+  ],
+  [
+    "假如公司是一桌年夜饭，你是：",
+    [
+      [
+        "主食，负责喂饱全桌。",
+        "army",
+        2
+      ],
+      [
+        "帝王蟹，贵，但大家期待。",
+        "navy",
+        1
+      ],
+      [
+        "角落凉菜，没人夹也没人撤。",
+        "island",
+        2
+      ],
+      [
+        "花生米，还没开席就被端走了。",
+        "air",
+        2
+      ]
+    ]
+  ],
+  [
+    "哪句话能让你瞬间紧张起来？",
+    [
+      [
+        "“原来的活你先兼着。”",
+        "marine",
+        2
+      ],
+      [
+        "“盘点一下非核心项目。”",
+        "island",
+        2
+      ],
+      [
+        "“下午聊聊，不用带电脑。”",
+        "air",
+        1
+      ],
+      [
+        "“你先把手头工作交接一下。”",
+        "air",
+        2
+      ]
+    ]
+  ],
+  [
+    "别人说 AI 是副驾驶，你的 AI 是：",
+    [
+      [
+        "助手，帮我把现有工作干快点。",
+        "army",
+        2
+      ],
+      [
+        "搭子，一起做个新产品。",
+        "navy",
+        2
+      ],
+      [
+        "新任务，旧活没少，还得研究它。",
+        "marine",
+        2
+      ],
+      [
+        "救命稻草，项目加上它才有希望继续。",
+        "island",
+        2
+      ]
+    ],
+    {
+      "coreRole": true
+    }
+  ],
+  [
+    "用 AI 写周报，你一般怎么写？",
+    [
+      [
+        "我写事实，它负责显得很忙。",
+        "army",
+        0.25
+      ],
+      [
+        "让它先写，看看我这周应该干了什么。",
+        null,
+        0
+      ],
+      [
+        "两份工作记录丢进去，让它写得像一份。",
+        "marine",
+        1
+      ],
+      [
+        "最近只剩交接，让它翻翻旧账。",
+        "air",
+        2
+      ]
+    ]
+  ],
+  [
+    "公司组建 AI 突击队，你的情况是：",
+    [
+      [
+        "加入了，原来的活也得兼着。",
+        "marine",
+        2
+      ],
+      [
+        "加入了，终于能试点新的。",
+        "navy",
+        2
+      ],
+      [
+        "我们项目居然也有名额？",
+        "island",
+        1
+      ],
+      [
+        "项目撤了，先等新安排。",
+        "air",
+        2
+      ]
+    ],
+    {
+      "coreRole": true
+    }
+  ],
+  [
+    "听到“不羡慕海军高处寒，陆军也有自在生”，你觉得：",
+    [
+      [
+        "说得好，我转了。",
+        "army",
+        1
+      ],
+      [
+        "怎么听着有点酸。",
+        "navy",
+        1
+      ],
+      [
+        "自在？两边的活都是我的。",
+        "marine",
+        1
+      ],
+      [
+        "别羡慕了，有项目干就不错了。",
+        "island",
+        1
+      ]
+    ]
+  ],
+  [
+    "你每天对 AI 说得最多的是：",
+    [
+      [
+        "“帮我改一下。”",
+        "army",
+        0.25
+      ],
+      [
+        "“我们从头搭一个。”",
+        "navy",
+        0.5
+      ],
+      [
+        "“不是，你听懂了吗？”",
+        null,
+        0
+      ],
+      [
+        "“旧活别停，新功能也得做。”",
+        "marine",
+        1
+      ]
+    ]
+  ],
+  [
+    "你和 AI 的分工通常是：",
+    [
+      [
+        "它干，我检查。",
+        "army",
+        0.25
+      ],
+      [
+        "我想，它实现。",
+        "navy",
+        0.5
+      ],
+      [
+        "它出错，我道歉。",
+        null,
+        0
+      ],
+      [
+        "它探索新功能，我还得守着老业务。",
+        "marine",
+        1
+      ]
+    ]
+  ],
+  [
+    "你觉得你是陆军还是海军？",
+    [
+      [
+        "陆军",
+        null,
+        0
+      ],
+      [
+        "海军",
+        null,
+        0
+      ],
+      [
+        "不清楚",
+        null,
+        0
+      ]
+    ],
+    {
+      "finalDecision": true
+    }
+  ]
+];
+// 在 image 中填入相对路径，如 assets/army.jpg，即可替换预留角色位置。
+const RESULTS={
+  "army": {
+    "name": "陆军",
+    "en": "THE FOUNDATION",
+    "color": "#f6c945",
+    "ink": "#493a12",
+    "image": "assets/army.jpg",
+    "imageHasText": true,
+    "bubble": "陆军也有\n自在生",
+    "headline": "你说话有陆军口音，思考是陆军思维",
+    "quote": "学会接受自己是陆军。",
+    "foot": "不羡慕海军高处寒，陆军也有自在生。",
+    "tags": [
+      "守住基本盘",
+      "赚钱主力"
+    ]
+  },
+  "navy": {
+    "name": "海军",
+    "en": "THE EXPLORER",
+    "color": "#86b8ff",
+    "ink": "#153d6c",
+    "image": "assets/navy.jpg",
+    "bubble": "你说话有\n陆军口音",
+    "headline": "基本盘你们守，新地图我先开",
+    "quote": "不是不想上岸，",
+    "foot": "是新大陆还没找到。",
+    "tags": [
+      "AI 新业务",
+      "开拓新地盘"
+    ]
+  },
+  "marine": {
+    "name": "海军陆战队",
+    "en": "THE DOUBLE SHIFT",
+    "color": "#8ed7be",
+    "ink": "#164f45",
+    "image": "assets/marine-v2.jpg",
+    "imageHasText": true,
+    "bubble": "最陆军的\n海军",
+    "headline": "一份工资，两个兵种",
+    "quote": "基本盘不能丢，新地盘不能不做。",
+    "foot": "只有工资盘，纹丝不动。",
+    "tags": [
+      "老业务照守",
+      "AI 新活照干"
+    ]
+  },
+  "island": {
+    "name": "海岛奇兵",
+    "en": "THE OUTPOST",
+    "color": "#f3ad7a",
+    "ink": "#71421f",
+    "image": "assets/island-v2.jpg",
+    "imageHasText": true,
+    "bubble": "边缘中的\n边缘",
+    "headline": "公司战略里没提我，公司业务里还有我",
+    "quote": "别人研究怎么上船，",
+    "foot": "你先确认自己的岛还在不在。",
+    "tags": [
+      "边缘业务",
+      "小岛求生"
+    ]
+  },
+  "air": {
+    "name": "空军",
+    "en": "THE FREE AGENT",
+    "color": "#c7b6ef",
+    "ink": "#49396e",
+    "image": "assets/air.jpg",
+    "imageHasText": true,
+    "bubble": "没被裁\n就算赢",
+    "headline": "陆军有地守，海军有船上，你拥有自由的天空",
+    "quote": "别人还在争取上船，",
+    "foot": "你已经进入离舰流程。下一站：招聘软件。",
+    "tags": [
+      "自由的天空",
+      "下一站待定"
+    ]
+  }
+};
+if(typeof module!=='undefined')module.exports={TYPES,QUESTIONS,RESULTS};
+
+</script><script>
+(function(root){
+const MAX=TYPES.map(t=>QUESTIONS.reduce((sum,q)=>sum+Math.max(0,...q[1].filter(a=>a[1]===t).map(a=>a[2])),0));
+// 提高海军和空军的常规计分权重；最终题、核心题和空军入围条件独立判定。
+const WEIGHTS={army:1.4,navy:1.9,marine:1.2,island:1.05,air:1.15};
+const FINAL_INDEX=QUESTIONS.findIndex(q=>q[2]?.finalDecision===true);
+const CORE_INDICES=QUESTIONS.map((q,i)=>q[2]?.coreRole?i:-1).filter(i=>i>=0);
+function calculate(answers){
+ if(!Array.isArray(answers)||answers.length!==QUESTIONS.length)throw Error('请完成全部题目');
+ for(let i=0;i<QUESTIONS.length;i++)if(!Number.isInteger(answers[i])||answers[i]<0||answers[i]>=QUESTIONS[i][1].length)throw Error('请完成全部题目');
+ const raw=TYPES.map(()=>0),hits=TYPES.map(()=>0),strong=TYPES.map(()=>0);
+ answers.forEach((a,i)=>{const o=QUESTIONS[i][1][a],t=TYPES.indexOf(o[1]);if(t>=0&&o[2]>0){raw[t]+=o[2];hits[t]++;if(o[2]>=2)strong[t]++;}});
+ // 最高优先级：用户指定的最后一题规则。
+ if(FINAL_INDEX>=0&&QUESTIONS[FINAL_INDEX][1][answers[FINAL_INDEX]][0]==='陆军')return {type:'army',raw,hits,overridden:true,reason:'self-choice'};
+ const coreTypes=CORE_INDICES.map(i=>QUESTIONS[i][1][answers[i]][1]);
+ // 两道核心业务题一致时，优先采用明确的真实处境。
+ if(coreTypes.length>=2&&coreTypes.every(t=>t==='marine'))return {type:'marine',raw,hits,overridden:false,reason:'double-duty'};
+ if(coreTypes.length>=2&&coreTypes.every(t=>t==='navy'))return {type:'navy',raw,hits,overridden:false,reason:'ai-business'};
+ const airIndex=TYPES.indexOf('air');
+ const ranked=TYPES.map((type,i)=>({type,score:raw[i]/MAX[i]*WEIGHTS[type],strong:strong[i],i})).filter(r=>r.type!=='air'||(hits[airIndex]>=2&&strong[airIndex]>=1));
+ ranked.sort((a,b)=>{if(Math.abs(b.score-a.score)>1e-10)return b.score-a.score;if(b.strong!==a.strong)return b.strong-a.strong;for(let j=answers.length-1;j>=0;j--){const t=QUESTIONS[j][1][answers[j]][1];if(t===a.type)return -1;if(t===b.type)return 1;}return a.i-b.i;});
+ return {type:ranked[0].type,raw,hits,overridden:false,reason:'weighted-score'};
+}
+root.QUIZ_SCORE={calculate,MAX,WEIGHTS};
+if(typeof module!=='undefined')module.exports=root.QUIZ_SCORE;
+})(typeof window==='undefined'?globalThis:window);
+
+</script><script>
+(function(root){
+ const CONFIG={base:7777,endpoint:'https://countapi.mileshilliard.com/api/v1',key:'azu-goose-quiz-01a22fb6-1201-7c91'};
+ const doneKey='goose-completed:'+CONFIG.key,cacheKey='goose-count:'+CONFIG.key;
+ let count=CONFIG.base,inFlight=null;
+ function read(key){try{return localStorage.getItem(key);}catch{return null;}}
+ function write(key,value){try{localStorage.setItem(key,value);}catch{}}
+ const cached=Number(read(cacheKey));if(Number.isSafeInteger(cached)&&cached>=CONFIG.base)count=cached;
+ function render(){document.querySelectorAll('[data-test-count]').forEach(el=>el.textContent=String(count));}
+ function accept(raw){const n=Number(raw);if(!Number.isSafeInteger(n)||n<0)throw Error('Invalid counter');count=Math.max(count,CONFIG.base+n);write(cacheKey,String(count));render();return count;}
+ async function request(action){
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),6000);
+  try{const response=await fetch(CONFIG.endpoint+'/'+action+'/'+encodeURIComponent(CONFIG.key),{mode:'cors',cache:'no-store',signal:controller.signal});if(response.status===404&&action==='get')return 0;if(!response.ok)throw Error('Counter unavailable');const body=await response.json();if(body.value===undefined||body.value===null)throw Error('Counter response missing value');return body.value;}finally{clearTimeout(timer);}
+ }
+ async function refresh(){try{return accept(await request('get'));}catch{return count;}}
+ async function incrementOnce(){if(read(doneKey)==='1')return refresh();try{const value=await request('hit');write(doneKey,'1');return accept(value);}catch{return count;}}
+ function recordCompletion(){
+  if(inFlight)return inFlight;
+  const operation=()=>incrementOnce();
+  inFlight=(navigator.locks?navigator.locks.request('goose-count:'+CONFIG.key,operation):operation()).finally(()=>{inFlight=null;});
+  return inFlight;
+ }
+ window.addEventListener('storage',e=>{if(e.key===cacheKey){const n=Number(e.newValue);if(Number.isSafeInteger(n)&&n>=CONFIG.base){count=Math.max(count,n);render();}}});
+ root.GooseCounter={refresh,recordCompletion,render,get value(){return count;}};
+})(window);
+
+</script><script>
+const app=document.querySelector('#app');
+const anchor='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="5" r="2.4"/><path d="M12 8v13M7 11h10M3 14c0 9 18 9 18 0M3 14l-1 4M3 14l4 1M21 14l1 4M21 14l-4 1"/></svg>';
+let answers=Array(QUESTIONS.length).fill(null),current=0,busy=false,resultType=null,advanceTimer=null;
+const STORE='goose-quiz-v5';
+const safeGet=()=>{try{return JSON.parse(localStorage.getItem(STORE));}catch{return null;}};
+function persist(){try{localStorage.setItem(STORE,JSON.stringify({answers,current}));}catch{}}
+function validSaved(s){return s&&Array.isArray(s.answers)&&s.answers.length===QUESTIONS.length&&s.answers.every((a,i)=>a===null||Number.isInteger(a)&&a>=0&&a<QUESTIONS[i][1].length);}
+function toast(text){const t=document.querySelector('#toast');t.textContent=text;t.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove('show'),2400);}
+function scrollToTop(){window.scrollTo({top:0,behavior:'instant'});}
+function showHome(){
+ app.innerHTML=`<section class="screen home home-cover"><h1>测试一下你是<div class="title-row"><em>陆军</em><span class="vs">还是</span><em class="navy-word">海军</em></div></h1><div class="cover-visual"><img src="assets/cover.jpg" alt="两只分别穿着水手服和迷彩服的鹅正在打闹" fetchpriority="high"></div><div class="cover-actions"><button class="button primary full" id="start">开始测试</button><p class="participant-count" aria-live="polite">已有 <strong data-test-count>7777</strong> 人测试</p><footer class="cover-credits"><p class="creator-credit"><span>阿祖玩AI</span><span class="original-badge">原创</span></p><p class="cover-disclaimer">纯属整活，请勿对号入座</p></footer></div></section>`;
+ GooseCounter.render();GooseCounter.refresh();
+ document.querySelector('#start').onclick=()=>{answers=Array(QUESTIONS.length).fill(null);current=0;persist();showQuestion();};
+ scrollToTop();
+}
+function showQuestion(focus=false){
+ clearTimeout(advanceTimer);busy=false;const q=QUESTIONS[current],selected=answers[current];
+ app.innerHTML=`<section class="screen quiz"><div class="test-meta"><span>${String(current+1).padStart(2,'0')} / ${QUESTIONS.length}</span></div><div class="progress" role="progressbar" aria-label="答题进度" aria-valuenow="${current+1}" aria-valuemin="0" aria-valuemax="${QUESTIONS.length}"><span style="width:${(current+1)/QUESTIONS.length*100}%"></span></div><div class="question-card"><div class="question-label">QUESTION ${String(current+1).padStart(2,'0')}</div><h2 id="question-title" tabindex="-1">${q[0]}</h2><div class="options" role="group" aria-labelledby="question-title">${q[1].map((o,i)=>`<button class="option ${selected===i?'selected':''}" data-answer="${i}" aria-pressed="${selected===i}"><span class="letter">${'ABCD'[i]}</span><span>${o[0]}</span></button>`).join('')}</div></div><nav class="quiz-nav"><button class="previous" id="prev" ${current===0?'disabled':''}>上一题</button></nav></section>`;
+ document.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{
+ if(busy)return;busy=true;answers[current]=Number(b.dataset.answer);persist();
+ document.querySelectorAll('[data-answer]').forEach(el=>{el.disabled=true;const chosen=el===b;el.classList.toggle('selected',chosen);el.setAttribute('aria-pressed',String(chosen));});
+ document.querySelector('#prev').disabled=true;
+ advanceTimer=setTimeout(()=>{busy=false;if(current<QUESTIONS.length-1){current++;persist();showQuestion(true);}else finish(true);},180);
+ });
+ document.querySelector('#prev').onclick=()=>{if(current>0){current--;persist();showQuestion(true);}};
+ scrollToTop();if(focus)document.querySelector('#question-title').focus({preventScroll:true});
+}
+function finish(animate){
+ if(busy)return;try{resultType=QUIZ_SCORE.calculate(answers).type;}catch{toast('还有题目没选完哦');return;}
+ GooseCounter.recordCompletion();
+ persist();if(!animate){showResult(resultType);return;}
+ busy=true;app.innerHTML=`<section class="screen loading"><div class="spinner"></div><h2>正在听你的职场口音…</h2><p>编制可以嘴硬，答案不会。</p></section>`;scrollToTop();setTimeout(()=>{busy=false;showResult(resultType);},950);
+}
+function showResult(type){
+ resultType=type;const r=RESULTS[type];
+ app.innerHTML=`<section class="screen result-screen" style="--accent:${r.color}"><article class="result-paper"><header class="result-heading"><small>你的鉴定结果为：</small><div class="result-name ${r.name.length>3?'long':''}">${r.name}</div><div class="result-tags">${r.tags.map(t=>`<span>${t}</span>`).join('')}</div></header><div class="character-stage ${r.image?'has-image':''}">${r.image?'<img id="role-image" alt="'+r.name+'鹅形象">':'<div class="asset-space" aria-label="预留鹅角色图片位置"></div><span class="asset-label">角色形象 · 待入列</span>'}${r.imageHasText?'':'<div class="speech">'+r.bubble+'</div>'}</div><div class="result-copy"><h2>${r.headline}</h2><div class="punchline"><p>${r.quote}</p><p>${r.foot}</p></div></div></article><div class="result-retry"><button class="button primary full" id="again">不服，重新鉴定</button></div></section>`;
+ if(r.image){const im=document.querySelector('#role-image');im.src=r.image;im.onerror=()=>{im.remove();toast('角色图片暂未就位');};}
+ document.querySelector('#again').onclick=()=>{answers=Array(QUESTIONS.length).fill(null);current=0;persist();showQuestion();};scrollToTop();
+}
+const requested=new URLSearchParams(location.search).get('result');
+if(TYPES.includes(requested))showResult(requested);else showHome();
+
+</script></body></html>
