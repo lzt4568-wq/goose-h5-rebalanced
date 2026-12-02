@@ -4,6 +4,16 @@
 
 纯属整活，请勿对号入座。
 
+## 效果预览
+
+<img src="assets/cover.jpg" alt="陆军还是海军测试封面" width="360">
+
+<img src="assets/army.jpg" alt="陆军结果：陆军也有自在生" width="200"> <img src="assets/navy.jpg" alt="海军结果：你说话有陆军口音" width="200"> <img src="assets/marine-v2.jpg" alt="海军陆战队结果：最陆军的海军" width="200">
+
+<img src="assets/island-v2.jpg" alt="海岛奇兵结果：边缘中的边缘" width="200"> <img src="assets/air.jpg" alt="空军结果：没被裁就算赢" width="200">
+
+[在小红书查看这条内容](https://xhslink.cn/o/40yl2oMKurt)
+
 ## 怎么玩
 
 打开首页，点击「开始测试」。点选后自动进入下一题，可以返回修改。结果页会显示对应企鹅图，也可以重新鉴定。
